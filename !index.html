@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027'ye Hoş Geldin Aşkım! 🎄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #070b14 100%);
+      color: #f8fafc;
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+
+    /* Hem Mobil Hem PC Uyumlu Ana Kapsayıcı */
+    .responsive-shell {
+      width: 100%;
+      max-width: 720px;
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+    @media (min-width: 768px) {
+      .responsive-shell {
+        padding: 32px;
+      }
+    }
+
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 2; }
+    #confetti-canvas { z-index: 40; }
+
+    /* Yeşil Başarı & Kırmızı Uyarı Işığı */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .flash-success {
+      background: radial-gradient(circle, rgba(34,197,94,0.14) 0%, rgba(16,185,129,0.52) 100%);
+      box-shadow: inset 0 0 90px rgba(34,197,94,0.9);
+      opacity: 1 !important;
+    }
+    .flash-error {
+      background: radial-gradient(circle, rgba(239,68,68,0.16) 0%, rgba(220,38,38,0.58) 100%);
+      box-shadow: inset 0 0 90px rgba(239,68,68,0.95);
+      opacity: 1 !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15%, 45%, 75% { transform: translateX(-8px); }
+      30%, 60%, 90% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float { animation: float 2.8s ease-in-out infinite; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.94) translateY(10px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    .glass-card {
+      background: rgba(30, 41, 59, 0.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .avatar-card { transition: all 0.2s ease; cursor: pointer; }
+    .avatar-card:hover {
+      border-color: rgba(250, 204, 21, 0.6);
+      transform: translateY(-3px);
+    }
+    .avatar-card.selected {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.16);
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+
+    .option-btn { transition: all 0.16s ease; cursor: pointer; }
+    .option-btn:hover:not(:disabled) {
+      border-color: rgba(250, 204, 21, 0.75);
+      background: rgba(255, 255, 255, 0.09);
+      transform: translateY(-1px);
+    }
+    .option-btn:active:not(:disabled) { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="flash-overlay"></div>
+
+  <div id="app-container" class="responsive-shell">
+    <main class="w-full">
+
+      <!-- 1. GİRİŞ EKRANI -->
+      <section id="screen-start" class="glass-card rounded-3xl p-7 sm:p-10 text-center animate-pop">
+        <div class="text-6xl sm:text-7xl mb-4 animate-float">🎄✨🎁</div>
+        <span class="inline-block px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-extrabold tracking-wider uppercase mb-3">
+          2026 Hatıra & 2027 Sürpriz Oyunu
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-bold text-white mb-3 leading-tight">
+          2027'ye <span class="text-yellow-300">Hoş Geldin</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto leading-relaxed mb-8">
+          Senin için 2026 anılarımızla dolu küçük bir yılbaşı oyunu hazırladım. Hazırsan karakterini seç ve başla!
+        </p>
+        <button onclick="goToScreen('screen-avatar')"
+          class="w-full sm:w-auto sm:px-12 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-lg shadow-lg shadow-rose-600/35 active:scale-95 transition">
+          Oynamaya Başla 🚀
+        </button>
+      </section>
+
+      <!-- 2. AVATAR & NICKNAME -->
+      <section id="screen-avatar" class="hidden glass-card rounded-3xl p-6 sm:p-9 animate-pop">
+        <h2 class="text-2xl sm:text-3xl font-bold text-center text-white mb-1">Karakterini Seç</h2>
+        <p class="text-center text-slate-300 text-xs sm:text-sm mb-6">Bugünün kahramanı kim?</p>
+
+        <div id="avatar-grid" class="grid grid-cols-3 gap-3 sm:gap-5 mb-6"></div>
+
+        <div class="mb-6">
+          <label for="nickname-input" class="block text-xs sm:text-sm font-extrabold text-slate-200 mb-2 uppercase tracking-wide">
+            Takma Adın (Nickname)
+          </label>
+          <input id="nickname-input" type="text" maxlength="18" placeholder="Örn: Tombik Yanak ✨"
+            class="w-full px-4 py-3.5 rounded-xl bg-slate-900/80 border border-slate-600 text-white text-sm sm:text-base placeholder-slate-400 focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/25" />
+        </div>
+
+        <p id="avatar-error" class="hidden text-center text-rose-400 text-xs sm:text-sm font-bold mb-4">
+          Lütfen bir avatar seç ve takma adını yaz 😊
+        </p>
+
+        <div class="flex gap-3">
+          <button onclick="goToScreen('screen-start')"
+            class="px-5 py-3.5 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-200 font-bold text-sm sm:text-base transition">
+            Geri
+          </button>
+          <button onclick="confirmAvatar()"
+            class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-600/30 transition">
+            Devam Et →
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. KURALLAR -->
+      <section id="screen-rules" class="hidden glass-card rounded-3xl p-6 sm:p-9 animate-pop">
+        <div class="flex items-center gap-4 mb-5 pb-4 border-b border-white/10">
+          <img id="rules-avatar-img" src="" alt="" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-yellow-300" />
+          <div>
+            <p class="text-xs text-yellow-300 font-extrabold uppercase">Hoş Geldin</p>
+            <h2 id="rules-player-name" class="text-2xl sm:text-3xl font-bold text-white"></h2>
+          </div>
+        </div>
+
+        <h3 class="text-lg sm:text-xl font-bold text-white mb-3.5">Oyun Kuralları 📜</h3>
+        <ul class="space-y-2.5 text-slate-200 text-xs sm:text-sm leading-relaxed mb-7">
+          <li class="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+            <span class="text-lg">⏱️</span>
+            <span>Her soru için <strong>15 saniye</strong> süren var.</span>
+          </li>
+          <li class="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+            <span class="text-lg">⚡</span>
+            <span><strong>İlk 5 saniyede</strong> doğru bilirsen <strong>x2 Hız Bonusu</strong> kazanırsın!</span>
+          </li>
+          <li class="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+            <span class="text-lg">🔥</span>
+            <span>Taban <strong>10 puan</strong>! Üst üste doğruda <strong>x2, x3, x4... kombo</strong> katlanır.</span>
+          </li>
+          <li class="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+            <span class="text-lg">🚦</span>
+            <span>Doğruda <strong>yeşil başarı ışığı</strong>, yanlışta <strong>kırmızı titreşimli uyarı</strong> yanar. Her sorudan sonra 5 saniye beklenir.</span>
+          </li>
+          <li class="flex gap-3 bg-slate-900/60 p-3 rounded-xl border border-white/5">
+            <span class="text-lg">💌</span>
+            <span>10. soruda <strong>tüm dileklere tek tek basıp</strong> özel notlarını okuyabilirsin!</span>
+          </li>
+        </ul>
+
+        <button onclick="startQuiz()"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-900 font-black text-base sm:text-lg shadow-lg shadow-amber-500/30 active:scale-95 transition">
+          Oyunu Başlat 🎯
+        </button>
+      </section>
+
+      <!-- 4. QUIZ EKRANI -->
+      <section id="screen-quiz" class="hidden glass-card rounded-3xl p-5 sm:p-8 animate-pop">
+        <!-- Üst Bilgi -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="quiz-avatar-img" src="" alt="" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-cover border-2 border-yellow-300 shrink-0" />
+            <span id="quiz-player-name" class="font-bold text-white text-sm sm:text-base truncate"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="combo-badge" class="hidden px-3 py-1 rounded-full bg-orange-500/25 border border-orange-400 text-orange-300 text-xs sm:text-sm font-extrabold">
+              🔥 x1
+            </span>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs sm:text-sm font-extrabold">
+              <span id="score-display">0</span> Puan
+            </span>
+          </div>
+        </div>
+
+        <!-- Süre & İlerleme -->
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-2">
+          <span id="question-counter" class="text-slate-300">Soru 1 / 10</span>
+          <span id="timer-badge" class="px-3 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300">
+            ⏱️ 15s (⚡x2)
+          </span>
+        </div>
+        <div class="w-full bg-slate-900/80 rounded-full h-2.5 mb-5 overflow-hidden">
+          <div id="timer-bar" class="bg-gradient-to-r from-emerald-400 via-yellow-400 to-rose-500 h-full transition-all duration-1000 linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Soru Metni -->
+        <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white mb-5 leading-snug"></h2>
+
+        <!-- Şıklar -->
+        <div id="options-container" class="mb-5"></div>
+
+        <!-- BÜYÜK GERİ BİLDİRİM / NOT KUTUSU -->
+        <div id="feedback-box" class="hidden p-4 sm:p-5 rounded-2xl text-center font-extrabold text-base sm:text-lg leading-relaxed mb-5 shadow-lg animate-pop"></div>
+
+        <!-- Alt Navigasyon (Önceki / Sonraki Soru) -->
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+          <button id="btn-prev" onclick="prevQuestion()"
+            class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 text-xs sm:text-sm font-bold disabled:opacity-35 transition">
+            ← Önceki Soru
+          </button>
+          <span id="wait-counter" class="text-xs sm:text-sm text-yellow-300 font-extrabold text-center"></span>
+          <button id="btn-next" onclick="nextQuestion()"
+            class="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/40 text-white text-xs sm:text-sm font-extrabold transition">
+            Sonraki Soru →
+          </button>
+        </div>
+      </section>
+
+      <!-- 5. FİNAL EKRANI -->
+      <section id="screen-final" class="hidden glass-card rounded-3xl p-6 sm:p-9 text-center animate-pop">
+        <div class="text-5xl sm:text-6xl mb-2 animate-float">💖🎄🥂</div>
+        <h1 class="text-3xl sm:text-4xl font-bold text-yellow-300 mb-1">
+          Aşkım, 2027'ye Hoş Geldin!
+        </h1>
+        <p id="final-subtitle" class="text-slate-300 text-xs sm:text-sm mb-5"></p>
+
+        <!-- Skor Kutuları -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mb-5">
+          <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-xs text-slate-400 font-bold uppercase">Puanın</div>
+            <div id="final-score" class="text-xl sm:text-3xl font-black text-emerald-400">0</div>
+          </div>
+          <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-xs text-slate-400 font-bold uppercase">Doğru</div>
+            <div id="final-correct" class="text-xl sm:text-3xl font-black text-sky-400">0/9</div>
+          </div>
+          <div class="bg-slate-900/70 border border-white/10 rounded-2xl p-3 sm:p-4">
+            <div class="text-[10px] sm:text-xs text-slate-400 font-bold uppercase">Max Kombo</div>
+            <div id="final-max-combo" class="text-xl sm:text-3xl font-black text-orange-400">x1</div>
+          </div>
+        </div>
+
+        <!-- Seçilen 10. Soru Özel Notu -->
+        <div class="bg-gradient-to-br from-rose-500/25 via-amber-500/15 to-purple-500/25 border border-yellow-300/45 rounded-2xl p-4 sm:p-5 mb-4 text-left">
+          <div class="text-xs font-extrabold text-yellow-300 uppercase tracking-wider mb-1">
+            ✨ 2027 Dileğin: <span id="final-wish-title"></span>
+          </div>
+          <p id="final-wish-note" class="text-base sm:text-lg text-white font-bold leading-relaxed"></p>
+        </div>
+
+        <!-- Romantik 2027 Mesajı -->
+        <div class="bg-slate-900/65 border border-rose-400/30 rounded-2xl p-4 sm:p-5 mb-6 text-left">
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            <strong class="text-rose-300">Aşkım;</strong> 2027'de sadece seçtiğin değil, hepsi bizimle olsun...
+            Birbirimize olan <strong class="text-white">aşkımız</strong> hiç eksilmesin,
+            hayallerimize yetecek <strong class="text-white">paramız</strong>,
+            birbirimize sarıldıkça büyüyen <strong class="text-white">huzurumuz</strong>,
+            gurur duyacağımız <strong class="text-white">başarılarımız</strong>,
+            her şeyden kıymetli <strong class="text-white">sağlığımız</strong> ve
+            yüzümüzden düşmeyen <strong class="text-white">mutluluğumuz</strong> daim olsun.
+            İyi ki varsın, nice güzel yıllarımıza! ❤️
+          </p>
+        </div>
+
+        <button onclick="resetGame()"
+          class="w-full sm:w-auto sm:px-10 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition">
+          Tekrar Oyna 🔄
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =====================================================
+    // 1. AVATARLAR (Tüm olası dosya adlarını sırayla dener)
+    // =====================================================
+    const AVATARS = [
+      {
+        id: 'nisan',
+        name: 'Nisan',
+        candidates: ['./nisan.jpeg', './nisan_2.jpeg', './nisan.jpg', './nisan_2.jpg'],
+        resolvedUrl: './nisan.jpeg',
+        emoji: '🥰'
+      },
+      {
+        id: 'berke',
+        name: 'Berke',
+        candidates: ['./berke.jpeg', './berke_2.jpeg', './berke.jpg', './berke_2.jpg'],
+        resolvedUrl: './berke.jpeg',
+        emoji: '🤓'
+      },
+      {
+        id: 'meliksah',
+        name: 'Melikşah',
+        candidates: ['./meliksah.jpeg', './melikşah.jpeg', './meliksah.jpg', './melikşah.jpg'],
+        resolvedUrl: './meliksah.jpeg',
+        emoji: '😄'
+      }
+    ];
+
+    // =====================================================
+    // 2. SORULAR
+    // =====================================================
+    const QUESTIONS = [
+      {
+        question: "1) Berke'nin tartışmasız en sevdiği yemek nedir?",
+        options: ["Pizza", "Tost", "Mercimek çorbası", "Brokoli"],
+        correctIndex: 1
+      },
+      {
+        question: "2) 2026 yılında Tombik Yanak hangi okul/bölümü kazanmıştır?",
+        options: [
+          "Koç Üniversitesi / Tıp",
+          "Kırıkkale Üniversitesi / İşletme",
+          "Kırklareli Üniversitesi / Psikoloji",
+          "Kırıkkale Üniversitesi / Psikoloji"
+        ],
+        correctIndex: 3
+      },
+      {
+        question: "3) 2026 yılının sonlarının bize kattığı yeni AVM neresidir?",
+        options: ["Anka-Mall", "Cepa", "Armada", "Nata-Vega"],
+        correctIndex: 0
+      },
+      {
+        question: "4) 2026 yılında ziyaret ettiğimiz şehrin meşhur lezzeti nedir?",
+        options: ["Yaren", "Yasemin", "Yankı", "Yıldız"],
+        correctIndex: 0
+      },
+      {
+        question: "5) 2026 Spotify Wrapped'inde ikimizin ortak olarak en çok dinlediğimiz şarkı hangisidir?",
+        options: [
+          "Manifest - Hileli",
+          "Kenan Doğulu - Gelinim",
+          "Seda Tripkolik - Gözlerinin Yeşilini Özledim",
+          "Leyla the Band - Yokluğunda"
+        ],
+        correctIndex: 2
+      },
+      {
+        question: "6) 2026 yılında Ankara'da toplanan NATO zirvesinde gelen misafirler ne yemeği yemiştir?",
+        options: [
+          "Mantar soslu dana bonfile",
+          "Emine Erdoğan usulü Kuru-Pilav-Cacık kombosu",
+          "Burger King 2'li ekonomik menü",
+          "Biber Dolması"
+        ],
+        correctIndex: 1
+      },
+      {
+        question: "7) 2026 yılında izlediğimiz ve \"Dilenciden para üstü isteyen\" dizi karakteri kimdir?",
+        options: ["Ulvi", "Cevahir", "Şukufe", "Bilal"],
+        correctIndex: 0
+      },
+      {
+        question: "8) 2026 yılının Berke adına en büyük başarısı nedir?",
+        options: ["Borsa", "Ehliyet", "KPSS", "Davranış Bilimleri sınav sonucu"],
+        correctIndex: 1
+      },
+      {
+        question: "9) 2026 yılında masa tenisi oynamak için nereye gittik?",
+        options: ["Sevgi Yolu", "Ege Millet Bahçesi", "Millet Kütüphanesi", "Kurtuluş Parkı"],
+        correctIndex: 1
+      },
+      {
+        isPersonal: true,
+        question: "10) Son olarak 2027 yılından en çok beklediğin şey nedir?",
+        options: [
+          { label: "Aşk ❤️", title: "Aşk", note: "Birbirimize kavuşmamızın 7. yılında tıpkı dün gibi bugün de yarın da beraber aşk ile yaşayacağız." },
+          { label: "Para 💸", title: "Para", note: "Evlenmemize yetecek kadar paramız olsa yeter mi?" },
+          { label: "Huzur 🕊️", title: "Huzur", note: "2026 ikimiz için de zor geçti ama biz birbirimize sarılarak 2027 yılını huzur içinde yaşayacağız." },
+          { label: "Başarı 🎓", title: "Başarı", note: "2027 yılında DTCF'de kahve + kitap keyfi yapman dileğiyle." },
+          { label: "Sağlık 🌿", title: "Sağlık", note: "Sağlıklı beslen, gülümse ve cipsi azalt. Sağlığın cips den daha kıymetli değil sevdiğim." },
+          { label: "Mutluluk ✨", title: "Mutluluk", note: "Biz birbirimize böyle aşık oldukça 2027 bizim en mutlu yılımız olur." }
+        ]
+      }
+    ];
+
+    // =====================================================
+    // 3. OYUN DURUMU
+    // =====================================================
+    let selectedAvatar = null;
+    let playerName = '';
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let maxCombo = 1;
+    let correctCount = 0;
+    let answersState = [];
+    let chosenWish = null;
+
+    let questionTimer = null;
+    let timeLeft = 15;
+    let waitTimer = null;
+    let waitLeft = 5;
+
+    function goToScreen(id) {
+      ['screen-start', 'screen-avatar', 'screen-rules', 'screen-quiz', 'screen-final'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function renderAvatars() {
+      const grid = document.getElementById('avatar-grid');
+      grid.innerHTML = '';
+      AVATARS.forEach(avatar => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'avatar-card rounded-2xl p-2 sm:p-3 border-2 border-white/15 bg-slate-900/60 flex flex-col items-center gap-2';
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'w-full aspect-square rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center';
+
+        const img = document.createElement('img');
+        let idx = 0;
+        img.src = avatar.candidates[0];
+        img.alt = avatar.name;
+        img.className = 'w-full h-full object-cover';
+
+        const emojiSpan = document.createElement('span');
+        emojiSpan.className = 'text-4xl hidden';
+        emojiSpan.textContent = avatar.emoji;
+
+        img.onload = () => {
+          avatar.resolvedUrl = img.src;
+        };
+        img.onerror = () => {
+          idx++;
+          if (idx < avatar.candidates.length) {
+            img.src = avatar.candidates[idx];
+          } else {
+            img.style.display = 'none';
+            emojiSpan.classList.remove('hidden');
+          }
+        };
+
+        imgBox.appendChild(img);
+        imgBox.appendChild(emojiSpan);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-bold text-xs sm:text-base text-white';
+        nameSpan.textContent = avatar.name;
+
+        btn.appendChild(imgBox);
+        btn.appendChild(nameSpan);
+
+        btn.onclick = () => {
+          selectedAvatar = avatar;
+          document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('selected'));
+          btn.classList.add('selected');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function confirmAvatar() {
+      const nick = document.getElementById('nickname-input').value.trim();
+      const err = document.getElementById('avatar-error');
+      if (!selectedAvatar || !nick) {
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      playerName = nick;
+      document.getElementById('rules-avatar-img').src = selectedAvatar.resolvedUrl;
+      document.getElementById('rules-player-name').textContent = playerName;
+      goToScreen('screen-rules');
+    }
+
+    function startQuiz() {
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      maxCombo = 1;
+      correctCount = 0;
+      answersState = new Array(QUESTIONS.length).fill(null);
+      chosenWish = null;
+      document.getElementById('quiz-avatar-img').src = selectedAvatar.resolvedUrl;
+      document.getElementById('quiz-player-name').textContent = playerName;
+      updateHud();
+      goToScreen('screen-quiz');
+      loadQuestion();
+    }
+
+    function clearTimers() {
+      if (questionTimer) { clearInterval(questionTimer); questionTimer = null; }
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      document.getElementById('wait-counter').textContent = '';
+    }
+
+    function updateHud() {
+      document.getElementById('score-display').textContent = score;
+      const badge = document.getElementById('combo-badge');
+      if (streak >= 2) {
+        badge.classList.remove('hidden');
+        badge.textContent = `🔥 x${streak}`;
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function triggerFlash(type) {
+      const overlay = document.getElementById('flash-overlay');
+      const frame = document.getElementById('app-container');
+      overlay.classList.remove('flash-success', 'flash-error');
+      frame.classList.remove('animate-shake');
+      void overlay.offsetWidth;
+
+      if (type === 'success') {
+        overlay.classList.add('flash-success');
+      } else {
+        overlay.classList.add('flash-error');
+        frame.classList.add('animate-shake');
+        if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+      }
+      setTimeout(() => {
+        overlay.classList.remove('flash-success', 'flash-error');
+      }, 650);
+    }
+
+    function showBigFeedback(htmlText, styleClass) {
+      const feedback = document.getElementById('feedback-box');
+      feedback.className = `p-4 sm:p-5 rounded-2xl text-center font-extrabold text-base sm:text-lg leading-relaxed mb-5 shadow-lg animate-pop ${styleClass}`;
+      feedback.innerHTML = htmlText;
+    }
+
+    function loadQuestion() {
+      clearTimers();
+      const q = QUESTIONS[currentIndex];
+      const saved = answersState[currentIndex];
+
+      document.getElementById('question-counter').textContent = `Soru ${currentIndex + 1} / ${QUESTIONS.length}`;
+      document.getElementById('question-text').textContent = q.question;
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').textContent = currentIndex === QUESTIONS.length - 1 ? 'Bitir 🎉' : 'Sonraki Soru →';
+
+      const feedback = document.getElementById('feedback-box');
+      feedback.classList.add('hidden');
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      if (q.isPersonal) {
+        // 10. SORU: Mobilde 2 sütun, PC'de 3 sütun; tüm şıklar serbestçe seçilebilir
+        container.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-5';
+        document.getElementById('timer-badge').textContent = '✨ İstediğin şıklara bas';
+        document.getElementById('timer-bar').style.width = '100%';
+
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn text-left px-3.5 py-3.5 rounded-xl bg-slate-900/70 border border-white/15 text-white font-bold text-sm sm:text-base flex items-center gap-2';
+          btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs sm:text-sm text-yellow-300 shrink-0">${letters[idx]}</span><span>${opt.label}</span>`;
+          if (saved !== null && saved.chosenIndex === idx) {
+            btn.classList.add('!bg-rose-500/35', '!border-yellow-300');
+          }
+          btn.onclick = () => selectPersonalWish(idx, btn);
+          container.appendChild(btn);
+        });
+
+        if (saved !== null) {
+          showBigFeedback(saved.message, 'bg-gradient-to-br from-rose-500/30 to-amber-500/20 text-white border-2 border-yellow-300/70');
+        }
+        return;
+      }
+
+      // 1-9. Sorular: Mobilde tek sütun, PC'de 2 sütun
+      container.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 mb-5';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full text-left px-4 py-3.5 rounded-xl bg-slate-900/70 border border-white/15 text-white font-semibold text-sm sm:text-base flex items-center gap-3';
+        btn.innerHTML = `<span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs sm:text-sm font-extrabold text-yellow-300 shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+
+        if (saved !== null) {
+          btn.disabled = true;
+          if (idx === q.correctIndex) btn.classList.add('!bg-emerald-600/40', '!border-emerald-400');
+          else if (idx === saved.chosenIndex) btn.classList.add('!bg-rose-600/40', '!border-rose-400');
+        } else {
+          btn.onclick = () => selectAnswer(idx, btn);
+        }
+        container.appendChild(btn);
+      });
+
+      if (saved !== null) {
+        document.getElementById('timer-badge').textContent = 'Cevaplandı';
+        document.getElementById('timer-bar').style.width = '0%';
+        showBigFeedback(
+          saved.message,
+          saved.isCorrect
+            ? 'bg-emerald-500/25 text-emerald-100 border-2 border-emerald-400/70'
+            : 'bg-rose-500/25 text-rose-100 border-2 border-rose-400/70'
+        );
+      } else {
+        startQuestionTimer();
+      }
+    }
+
+    function startQuestionTimer() {
+      timeLeft = 15;
+      updateTimerUI();
+      questionTimer = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(questionTimer);
+          questionTimer = null;
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const badge = document.getElementById('timer-badge');
+      const bar = document.getElementById('timer-bar');
+      const isBonusWindow = timeLeft > 10;
+      badge.textContent = isBonusWindow ? `⏱️ ${timeLeft}s (⚡x2)` : `⏱️ ${timeLeft}s`;
+      bar.style.width = `${(timeLeft / 15) * 100}%`;
+    }
+
+    function selectAnswer(chosenIndex, btnElement) {
+      if (answersState[currentIndex] !== null) return;
+      clearInterval(questionTimer);
+      questionTimer = null;
+
+      const q = QUESTIONS[currentIndex];
+      const buttons = document.querySelectorAll('#options-container button');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = chosenIndex === q.correctIndex;
+      const isFastBonus = timeLeft >= 10;
+      let msg = '';
+
+      if (isCorrect) {
+        streak++;
+        correctCount++;
+        if (streak > maxCombo) maxCombo = streak;
+        let gained = 10 * streak;
+        if (isFastBonus) gained *= 2;
+        score += gained;
+
+        btnElement.classList.add('!bg-emerald-600/40', '!border-emerald-400');
+        triggerFlash('success');
+        msg = isFastBonus
+          ? `Süpersin! ⚡<br>İlk 5sn x2 Hız Bonusu ile <strong>+${gained} Puan!</strong><br><span class="text-sm text-yellow-300">Seri: x${streak} 🔥</span>`
+          : `Doğru Cevap! ✨<br><strong>+${gained} Puan</strong> kazandın!<br><span class="text-sm text-yellow-300">Seri: x${streak}</span>`;
+      } else {
+        streak = 0;
+        btnElement.classList.add('!bg-rose-600/40', '!border-rose-400');
+        buttons[q.correctIndex].classList.add('!bg-emerald-600/35', '!border-emerald-400');
+        triggerFlash('error');
+        msg = 'Yanlış Cevap! ❌<br><span class="text-sm font-semibold">Doğru şık yeşil ile işaretlendi, seri sıfırlandı.</span>';
+      }
+
+      answersState[currentIndex] = { chosenIndex, isCorrect, message: msg };
+      showBigFeedback(
+        msg,
+        isCorrect
+          ? 'bg-emerald-500/25 text-emerald-100 border-2 border-emerald-400/70'
+          : 'bg-rose-500/25 text-rose-100 border-2 border-rose-400/70'
+      );
+
+      updateHud();
+      startWaitCountdown();
+    }
+
+    function handleTimeout() {
+      const q = QUESTIONS[currentIndex];
+      const buttons = document.querySelectorAll('#options-container button');
+      buttons.forEach(b => b.disabled = true);
+      buttons[q.correctIndex].classList.add('!bg-emerald-600/35', '!border-emerald-400');
+
+      streak = 0;
+      triggerFlash('error');
+      const msg = 'Süre Doldu! ⏱️<br><span class="text-sm font-semibold">Doğru şık işaretlendi, seri sıfırlandı.</span>';
+      answersState[currentIndex] = { chosenIndex: -1, isCorrect: false, message: msg };
+
+      showBigFeedback(msg, 'bg-rose-500/25 text-rose-100 border-2 border-rose-400/70');
+      updateHud();
+      startWaitCountdown();
+    }
+
+    function selectPersonalWish(idx, btnElement) {
+      const opt = QUESTIONS[currentIndex].options[idx];
+      chosenWish = opt;
+
+      const buttons = document.querySelectorAll('#options-container button');
+      buttons.forEach(b => b.classList.remove('!bg-rose-500/35', '!border-yellow-300'));
+      btnElement.classList.add('!bg-rose-500/35', '!border-yellow-300');
+
+      triggerFlash('success');
+
+      const msg = `<div class="text-xs sm:text-sm text-yellow-300 uppercase tracking-wider mb-1">💌 ${opt.title} İçin Notun</div>"${opt.note}"`;
+      answersState[currentIndex] = { chosenIndex: idx, isCorrect: true, message: msg };
+
+      showBigFeedback(msg, 'bg-gradient-to-br from-rose-500/30 to-amber-500/20 text-white border-2 border-yellow-300/70');
+      document.getElementById('wait-counter').textContent = 'Diğerlerine de basabilirsin ✨';
+    }
+
+    function startWaitCountdown() {
+      waitLeft = 5;
+      document.getElementById('wait-counter').textContent = `${waitLeft}sn...`;
+      waitTimer = setInterval(() => {
+        waitLeft--;
+        if (waitLeft <= 0) {
+          clearInterval(waitTimer);
+          waitTimer = null;
+          nextQuestion();
+        } else {
+          document.getElementById('wait-counter').textContent = `${waitLeft}sn...`;
+        }
+      }, 1000);
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      clearTimers();
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        showFinal();
+      }
+    }
+
+    function showFinal() {
+      clearTimers();
+      document.getElementById('final-subtitle').textContent = `${playerName}, 2026 yolculuğumuzu harika tamamladın!`;
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('final-correct').textContent = `${correctCount}/9`;
+      document.getElementById('final-max-combo').textContent = `x${maxCombo}`;
+
+      const wish = chosenWish || QUESTIONS[9].options[0];
+      document.getElementById('final-wish-title').textContent = wish.title;
+      document.getElementById('final-wish-note').textContent = wish.note;
+
+      goToScreen('screen-final');
+      launchConfetti();
+    }
+
+    function resetGame() {
+      clearTimers();
+      goToScreen('screen-start');
+    }
+
+    // =====================================================
+    // 4. KAR YAĞIŞI & KONFETİ ANİMASYONLARI
+    // =====================================================
+    const snowCanvas = document.getElementById('snow-canvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let flakes = [];
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confCanvas.width = window.innerWidth;
+      confCanvas.height = window.innerHeight;
+    }
+
+    function initSnow() {
+      const count = window.innerWidth > 768 ? 90 : 55;
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.6 + 1,
+        speed: Math.random() * 1.1 + 0.4,
+        drift: Math.random() * 0.5 - 0.25
+      }));
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      sCtx.beginPath();
+      flakes.forEach(f => {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      });
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+
+    const confCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confCanvas.getContext('2d');
+    let confettiPieces = [];
+
+    function launchConfetti() {
+      const colors = ['#facc15', '#fb7185', '#34d399', '#38bdf8', '#c084fc'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * confCanvas.width,
+        y: Math.random() * -confCanvas.height * 0.5,
+        w: Math.random() * 9 + 4,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: Math.random() * 3 + 2,
+        vx: Math.random() * 2 - 1,
+        rot: Math.random() * 360
+      }));
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+      let active = false;
+      confettiPieces.forEach(p => {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += 4;
+        if (p.y < confCanvas.height + 20) active = true;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.rot * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      if (active) requestAnimationFrame(animateConfetti);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    initSnow();
+    drawSnow();
+    renderAvatars();
+  </script>
+</body>
+</html>
